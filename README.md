@@ -30,7 +30,7 @@ Este é um projeto de Banco Digital construído com **React**, **TypeScript**, *
 1. Clone o repositório:
    ```bash
    git clone https://github.com/marcus1708/TechBank.git
-   cd seu-repositorio
+   cd TechBank
    ```
 
 2. Instale as dependências:
