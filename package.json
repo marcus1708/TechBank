@@ -1,0 +1,26 @@
+{
+  "name": "techbank",
+  "version": "1.0.0",
+  "description": "================================================================================================================================================================= # Tech Bank - API e Front =================================================================================================================================================================",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcus1708/TechBank.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/marcus1708/TechBank/issues"
+  },
+  "homepage": "https://github.com/marcus1708/TechBank#readme",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

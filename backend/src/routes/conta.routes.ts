@@ -6,6 +6,7 @@ import {
   atualizarSaldoSaque,
   atualizarSaldoDeposito,
   excluirConta,
+  consultarSaldo
 } from '../controllers/conta.controller';
 
 const router = express.Router();
@@ -158,5 +159,36 @@ router.patch('/bill/deposito/:id', atualizarSaldoDeposito);
  *         description: Conta não encontrada
  */
 router.delete('/bill/:id', excluirConta);
-
+/**
+ * @swagger
+ * /bill/{id}/saldo:
+ *   get:
+ *     summary: Consulta o saldo da conta
+ *     tags: [Conta]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID da conta bancária
+ *
+ *     responses:
+ *       200:
+ *         description: Saldo retornado com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 saldo:
+ *                   type: number
+ *
+ *       404:
+ *         description: Conta não encontrada
+ *
+ *       500:
+ *         description: Erro interno do servidor
+ */
+router.get('/:id/saldo', consultarSaldo);
 export default router;
