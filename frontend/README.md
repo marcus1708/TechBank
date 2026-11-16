@@ -1,96 +1,30 @@
-<<<<<<< HEAD
-# Tech Bank - API e Front
-=======
-# Banco Digital
->>>>>>> refs/remotes/origin/main
+# TechBank Frontend
 
-Este é um projeto de Banco Digital construído com **React**, **TypeScript**, **TailwindCSS** e **ShadCN/UI**
+Frontend React + TypeScript + Vite do TechBank, com layout administrativo responsivo, inspirado no painel Hospeda+.
 
-## Funcionalidades
-
-- Cadastro e login de usuários
-- Criação de Conta
-- Depósito e Saque na conta
-- Design responsivo e moderno
-
-## Tecnologias Utilizadas !
-
-- React + Vite
-- TypeScript
-- TailwindCSS
-- Axios
-- React Router DOM
-- ShadCN/UI
-- Lucide React (ícones)
-- Framer Motion (animações)
-- Radix UI Tooltip
+## Requisitos
+- Node.js e npm
+- API TechBank executando em `http://localhost:3000`
 
 ## Instalação
-
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/marcus1708/TechBank.git
-   cd seu-repositorio
-   ```
-
-2. Instale as dependências:
-   ```bash
-   npm install
-   ```
-
-3. Execute o projeto:
-   ```bash
-   npm run dev
-   ```
-
-## Estrutura de Pastas
-
-```
-src/
-├── components/
-│   ├── ui/
-│   │   ├── button.tsx
-│   │   └── input.tsx
-├── contexts/
-│   └── AuthContext.tsx
-├── pages/
-│   ├── AddProductPage.tsx
-│   ├── CartPage.tsx
-│   ├── CheckoutPage.tsx
-│   ├── LoginPage.tsx
-│   ├── ProductsPage.tsx
-│   ├── RegisterPage.tsx
-│   └── WelcomePage.tsx
-├── App.tsx
-└── main.tsx
-```
-
-## Observações
-
-- O projeto utiliza LocalStorage para armazenar o carrinho.
-
-
----
-
-Desenvolvido por Marcus Vinicius QA 🚀
-
-
-<<<<<<< HEAD
-=======
----
-
-## 💻 Como rodar o projeto
-
-1. **Clone o repositório:**
-
 ```bash
-git clone https://github.com/marcus1708/TechBank.git
-cd Ecommerce
-```bash
-
-2. **Rode o comando:**
-
 npm install
-
 npm run dev
->>>>>>> refs/remotes/origin/main
+```
+Acesse o endereço informado pelo Vite (normalmente `http://localhost:5173`).
+
+## Configuração da API
+Por padrão, as requisições usam `http://localhost:3000`. Para alterar, crie `.env` baseado em `.env.example` e defina `VITE_API_URL`.
+
+## Rotas usadas conforme o frontend original
+- `POST /users/login` — autenticação com `{ email, senha }`
+- `POST /users` — cadastro de usuário
+- `GET /users` — listagem de usuários
+- `GET /bill` — listagem de contas
+- `POST /bill` — criação de conta
+- `GET /bill/:id` — consulta de conta
+- `DELETE /bill/:id` — exclusão de conta
+- `PATCH /bill/deposito/:id` — depósito
+- `PUT /bill/saque/:id` — saque
+
+O token recebido no login é armazenado no localStorage e enviado como `Authorization: Bearer ...` nas requisições seguintes.
