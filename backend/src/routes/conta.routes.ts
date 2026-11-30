@@ -1,4 +1,5 @@
 import express from 'express';
+import { autenticar } from '../middleware/autenticar';
 import {
   criarConta,
   buscarContaPorId,
@@ -17,6 +18,8 @@ const router = express.Router();
  *   post:
  *     summary: Cria uma nova conta
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -26,7 +29,7 @@ const router = express.Router();
  *             properties:
  *               titular:
  *                 type: string
- *                 description: Nome do titular da conta
+ *                 description: Nome escolhido para o titular da conta
  *               saldo:
  *                 type: number
  *                 description: Saldo inicial da conta
@@ -34,11 +37,11 @@ const router = express.Router();
  *       201:
  *         description: Conta criada com sucesso
  *       400:
- *         description: Titular não cadastrado
+ *         description: Usuário autenticado não encontrado
  *       500:
  *         description: Erro ao criar conta
  */
-router.post('/bill', criarConta);
+router.post('/bill', autenticar, criarConta);
 
 /**
  * @swagger
@@ -46,6 +49,8 @@ router.post('/bill', criarConta);
  *   get:
  *     summary: Busca uma conta pelo ID
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -59,21 +64,23 @@ router.post('/bill', criarConta);
  *       404:
  *         description: Conta não encontrada
  */
-router.get('/bill/:id', buscarContaPorId);
+router.get('/bill/:id', autenticar, buscarContaPorId);
 
 /**
  * @swagger
  * /bill:
  *   get:
- *     summary: Lista todas as contas
+ *     summary: Lista as contas do usuário autenticado
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Lista de contas
  *       500:
  *         description: Erro ao buscar contas
  */
-router.get('/bill', buscarTodasContas);
+router.get('/bill', autenticar, buscarTodasContas);
 
 /**
  * @swagger
@@ -81,6 +88,8 @@ router.get('/bill', buscarTodasContas);
  *   put:
  *     summary: Realiza um saque em uma conta
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -106,7 +115,7 @@ router.get('/bill', buscarTodasContas);
  *       404:
  *         description: Conta não encontrada
  */
-router.put('/bill/saque/:id', atualizarSaldoSaque);
+router.put('/bill/saque/:id', autenticar, atualizarSaldoSaque);
 
 /**
  * @swagger
@@ -114,6 +123,8 @@ router.put('/bill/saque/:id', atualizarSaldoSaque);
  *   patch:
  *     summary: Realiza um depósito em uma conta
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -137,7 +148,7 @@ router.put('/bill/saque/:id', atualizarSaldoSaque);
  *       404:
  *         description: Conta não encontrada
  */
-router.patch('/bill/deposito/:id', atualizarSaldoDeposito);
+router.patch('/bill/deposito/:id', autenticar, atualizarSaldoDeposito);
 
 /**
  * @swagger
@@ -145,6 +156,8 @@ router.patch('/bill/deposito/:id', atualizarSaldoDeposito);
  *   delete:
  *     summary: Exclui uma conta pelo ID
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -158,13 +171,15 @@ router.patch('/bill/deposito/:id', atualizarSaldoDeposito);
  *       404:
  *         description: Conta não encontrada
  */
-router.delete('/bill/:id', excluirConta);
+router.delete('/bill/:id', autenticar, excluirConta);
 /**
  * @swagger
- * /bill/{id}/saldo:
+ * /{id}/saldo:
  *   get:
  *     summary: Consulta o saldo da conta
  *     tags: [Conta]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -190,5 +205,5 @@ router.delete('/bill/:id', excluirConta);
  *       500:
  *         description: Erro interno do servidor
  */
-router.get('/:id/saldo', consultarSaldo);
+router.get('/:id/saldo', autenticar, consultarSaldo);
 export default router;

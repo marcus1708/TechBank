@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
@@ -10,81 +11,117 @@ export default function RegisterPage() {
   const [senha, setSenha] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
+
     try {
       await axios.post("http://localhost:3000/users", {
         nome,
         email,
         profissao,
-        idade: parseInt(idade, 10), // Converte idade para número
+        idade: parseInt(idade, 10),
         senha,
       });
+
       setSuccess(true);
       setTimeout(() => navigate("/"), 2000);
     } catch (err) {
-      setError("Erro ao cadastrar usuário. Tente novamente.");
+      setError("Erro ao cadastrar usuário. Verifique os dados e tente novamente.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100">
-      <form onSubmit={handleRegister} className="bg-white p-6 rounded shadow-md w-80">
-        <h1 className="text-xl font-bold mb-4 text-center">Cadastro de Usuário</h1>
-        {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
-        {success && <p className="absolute top-10 bg-green-500 text-white px-6 py-3 rounded shadow-md text-center z-50">Cadastro realizado com sucesso!</p>}
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 px-4">
+      <form
+        onSubmit={handleRegister}
+        className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md"
+      >
+        <h1 className="text-2xl font-bold mb-6 text-center text-gray-800">
+          Cadastro de Usuário
+        </h1>
+
+        {error && (
+          <p className="text-red-500 text-sm mb-4 text-center">{error}</p>
+        )}
+
+        {success && (
+          <p className="bg-green-100 text-green-700 p-3 rounded-lg mb-4 text-center">
+            Usuário criado com sucesso!
+          </p>
+        )}
+
         <input
           id="nome"
           type="text"
           placeholder="Nome"
-          className="w-full p-2 mb-3 border rounded"
+          className="w-full p-3 mb-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           required
         />
+
         <input
           id="email"
           type="email"
           placeholder="Email"
-          className="w-full p-2 mb-3 border rounded"
+          className="w-full p-3 mb-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
+
         <input
           id="profissao"
           type="text"
           placeholder="Profissão"
-          className="w-full p-2 mb-3 border rounded"
+          className="w-full p-3 mb-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={profissao}
           onChange={(e) => setProfissao(e.target.value)}
           required
         />
+
         <input
           id="idade"
           type="number"
           placeholder="Idade"
-          className="w-full p-2 mb-3 border rounded"
+          min="1"
+          className="w-full p-3 mb-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={idade}
           onChange={(e) => setIdade(e.target.value)}
           required
         />
+
         <input
           id="senha"
           type="password"
           placeholder="Senha"
-          className="w-full p-2 mb-4 border rounded"
+          className="w-full p-3 mb-5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
           required
         />
-        <button type="submit" className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600">
-          Cadastrar
+
+        <button
+          type="submit"
+          disabled={loading || success}
+          className="w-full bg-blue-600 text-white font-semibold p-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {loading ? "Criando usuário..." : "Criar usuário"}
         </button>
-        <p className="text-sm mt-4 text-center">
-          Já tem conta? <Link to="http://localhost:5173/login" className="text-blue-500">Faça login</Link>
+
+        <p className="text-sm mt-5 text-center text-gray-600">
+          Já tem conta?{" "}
+          <Link to="/login" className="text-blue-600 hover:underline font-medium">
+            Faça login
+          </Link>
         </p>
       </form>
     </div>

@@ -8,6 +8,7 @@ import {
   atualizarParcialUsuario,
   deletarUsuario,
 } from '../controllers/user.controller';
+import { autenticar } from '../middleware/autenticar';
 
 const router = Router();
 
@@ -41,6 +42,40 @@ const router = Router();
  *           type: integer
  *         senha:
  *           type: string
+ *           writeOnly: true
+ *     UsuarioPublico:
+ *       type: object
+ *       properties:
+ *         _id:
+ *           type: string
+ *         nome:
+ *           type: string
+ *         email:
+ *           type: string
+ *         profissao:
+ *           type: string
+ *         idade:
+ *           type: integer
+ *         criadoEm:
+ *           type: string
+ *           format: date-time
+ *     UsuarioAtualizacao:
+ *       type: object
+ *       properties:
+ *         nome:
+ *           type: string
+ *         email:
+ *           type: string
+ *         profissao:
+ *           type: string
+ *         idade:
+ *           type: integer
+ *         senha:
+ *           type: string
+ *           writeOnly: true
+ *         criadoEm:
+ *           type: string
+ *           format: date-time
  */
 
 /**
@@ -91,12 +126,16 @@ router.post('/', cadastrarUsuario);
  */
 router.post('/login', loginUsuario);
 
+router.use(autenticar);
+
 /**
  * @swagger
  * /users/{id}:
  *   get:
- *     summary: Busca usuário por ID
+ *     summary: Busca o usuário autenticado por ID
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -106,6 +145,12 @@ router.post('/login', loginUsuario);
  *     responses:
  *       200:
  *         description: Usuário encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UsuarioPublico'
+ *       401:
+ *         description: Token ausente ou inválido
  *       404:
  *         description: Usuário não encontrado
  */
@@ -115,30 +160,21 @@ router.get('/:id', buscarUsuarioPorId);
  * @swagger
  * /users:
  *   get:
- *     summary: Lista todos os usuários
+ *     summary: Lista apenas o usuário autenticado
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Lista de usuários
+ *         description: Usuário autenticado ou lista vazia se não encontrado
  *         content:
  *           application/json:
  *             schema:
  *               type: array
  *               items:
- *                 type: object
- *                 properties:
- *                   id:
- *                     type: string
- *                   nome:
- *                     type: string
- *                   email:
- *                     type: string
- *                   profissao:
- *                     type: string
- *                   idade:
- *                     type: integer
- *                   senha:
- *                     type: string
+ *                 $ref: '#/components/schemas/UsuarioPublico'
+ *       401:
+ *         description: Token ausente ou inválido
  *       500:
  *         description: Erro ao buscar usuários
  */
@@ -148,8 +184,10 @@ router.get('/', listarUsuarios);
  * @swagger
  * /users/{id}:
  *   put:
- *     summary: Atualiza um usuário por ID
+ *     summary: Atualiza o usuário autenticado por ID
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -161,10 +199,14 @@ router.get('/', listarUsuarios);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Usuario'
+ *             $ref: '#/components/schemas/UsuarioAtualizacao'
  *     responses:
  *       200:
  *         description: Usuário atualizado com sucesso
+ *       400:
+ *         description: Dados de atualização inválidos
+ *       401:
+ *         description: Token ausente ou inválido
  *       404:
  *         description: Usuário com ID inválido
  */
@@ -174,8 +216,10 @@ router.put('/:id', atualizarUsuario);
  * @swagger
  * /users/{id}:
  *   patch:
- *     summary: Atualiza parcialmente um usuário
+ *     summary: Atualiza parcialmente o usuário autenticado
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -187,10 +231,14 @@ router.put('/:id', atualizarUsuario);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Usuario'
+ *             $ref: '#/components/schemas/UsuarioAtualizacao'
  *     responses:
  *       200:
  *         description: Usuário atualizado com sucesso
+ *       400:
+ *         description: Dados de atualização inválidos
+ *       401:
+ *         description: Token ausente ou inválido
  *       404:
  *         description: Usuário com ID inválido
  */
@@ -200,8 +248,10 @@ router.patch('/:id', atualizarParcialUsuario);
  * @swagger
  * /users/{id}:
  *   delete:
- *     summary: Deleta um usuário por ID
+ *     summary: Deleta o usuário autenticado por ID
  *     tags: [Usuários]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -213,6 +263,10 @@ router.patch('/:id', atualizarParcialUsuario);
  *         description: Usuário excluído com sucesso
  *       400:
  *         description: ID inválido
+ *       401:
+ *         description: Token ausente ou inválido
+ *       404:
+ *         description: Usuário não encontrado
  */
 router.delete('/:id', deletarUsuario);
 

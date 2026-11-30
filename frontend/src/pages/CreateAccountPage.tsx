@@ -16,7 +16,7 @@ export default function CreateAccountPage() {
       setSuccess("Conta criada com sucesso!");
       setTimeout(() => navigate("/list-accounts"), 2000); // Redireciona para listar contas
     } catch (err) {
-      setError("Não é permitido criar conta com nome de usuário diferente do cadastrado !.");
+      setError("Não foi possível criar a conta. Tente novamente.");
     }
   };
 

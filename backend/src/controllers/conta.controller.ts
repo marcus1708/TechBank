@@ -9,19 +9,20 @@ export const criarConta = async (req: Request, res: Response) => {
 
   try {
 
-    const usuario = await Usuario.findOne({ nome: titular });
+    const usuario = await Usuario.findOne({ _id: res.locals.usuarioId });
 
     if (!usuario) {
 
       return res.status(400).json({
-        mensagem: "Titular não cadastrado."
+        mensagem: "Usuário não encontrado."
       });
 
     }
 
     const novaConta = new Conta({
       titular,
-      saldo
+      saldo,
+      usuario: usuario._id
     });
 
     await novaConta.save();
@@ -51,7 +52,7 @@ export const buscarContaPorId = async (
 
   try {
 
-    const conta = await Conta.findById(req.params.id);
+    const conta = await Conta.findOne({ _id: req.params.id, usuario: res.locals.usuarioId });
 
     if (!conta) {
 
@@ -66,8 +67,7 @@ export const buscarContaPorId = async (
   } catch (error) {
 
     res.status(500).json({
-      mensagem: 'Erro ao buscar conta',
-      error
+      mensagem: 'Erro ao buscar conta'
     });
 
   }
@@ -82,15 +82,14 @@ export const buscarTodasContas = async (
 
   try {
 
-    const contas = await Conta.find();
+    const contas = await Conta.find({ usuario: res.locals.usuarioId });
 
     res.status(200).json(contas);
 
   } catch (error) {
 
     res.status(500).json({
-      mensagem: 'Erro ao buscar contas',
-      error
+      mensagem: 'Erro ao buscar contas'
     });
 
   }
@@ -108,7 +107,7 @@ export const atualizarSaldoSaque = async (
 
   try {
 
-    const conta = await Conta.findById(id);
+    const conta = await Conta.findOne({ _id: id, usuario: res.locals.usuarioId });
 
     if (!conta) {
 
@@ -126,20 +125,29 @@ export const atualizarSaldoSaque = async (
 
     }
 
+    const saldoAnterior = conta.saldo;
     conta.saldo -= valor;
+    await conta.validate();
 
-    await conta.save();
+    const contaAtualizada = await Conta.findOneAndUpdate(
+      { _id: id, usuario: res.locals.usuarioId, saldo: { $eq: saldoAnterior } },
+      { $set: { saldo: conta.saldo } },
+      { new: true }
+    );
+
+    if (!contaAtualizada) {
+      return res.status(409).json({ mensagem: 'Saldo alterado durante a operação' });
+    }
 
     res.status(200).json({
       mensagem: 'Saque realizado com sucesso',
-      conta
+      conta: contaAtualizada
     });
 
   } catch (error) {
 
     res.status(500).json({
-      mensagem: 'Erro ao atualizar saldo',
-      error
+      mensagem: 'Erro ao atualizar saldo'
     });
 
   }
@@ -157,7 +165,7 @@ export const atualizarSaldoDeposito = async (
 
   try {
 
-    const conta = await Conta.findById(id);
+    const conta = await Conta.findOne({ _id: id, usuario: res.locals.usuarioId });
 
     if (!conta) {
 
@@ -175,20 +183,29 @@ export const atualizarSaldoDeposito = async (
 
     }
 
+    const saldoAnterior = conta.saldo;
     conta.saldo += valor;
+    await conta.validate();
 
-    await conta.save();
+    const contaAtualizada = await Conta.findOneAndUpdate(
+      { _id: id, usuario: res.locals.usuarioId, saldo: { $eq: saldoAnterior } },
+      { $set: { saldo: conta.saldo } },
+      { new: true }
+    );
+
+    if (!contaAtualizada) {
+      return res.status(409).json({ mensagem: 'Saldo alterado durante a operação' });
+    }
 
     res.status(200).json({
       mensagem: 'Depósito realizado com sucesso',
-      conta
+      conta: contaAtualizada
     });
 
   } catch (error) {
 
     res.status(500).json({
-      mensagem: 'Erro ao atualizar saldo',
-      error
+      mensagem: 'Erro ao atualizar saldo'
     });
 
   }
@@ -205,7 +222,7 @@ export const excluirConta = async (
 
   try {
 
-    const conta = await Conta.findById(id);
+    const conta = await Conta.findOneAndDelete({ _id: id, usuario: res.locals.usuarioId });
 
     if (!conta) {
 
@@ -214,8 +231,6 @@ export const excluirConta = async (
       });
 
     }
-
-    await Conta.findByIdAndDelete(id);
 
     res.status(200).json({
       mensagem: "Conta excluída com sucesso"
@@ -243,7 +258,7 @@ export const consultarSaldo = async (
 
   try {
 
-    const conta = await Conta.findById(id);
+    const conta = await Conta.findOne({ _id: id, usuario: res.locals.usuarioId });
 
     if (!conta) {
 
@@ -260,8 +275,7 @@ export const consultarSaldo = async (
   } catch (error) {
 
     res.status(500).json({
-      mensagem: 'Erro ao consultar saldo',
-      error
+      mensagem: 'Erro ao consultar saldo'
     });
 
   }

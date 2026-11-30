@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { autenticar } from '../middleware/autenticar';
 
 import {
   criarCartaoVirtual,
@@ -64,7 +65,7 @@ const router = Router();
  *       201:
  *         description: Cartão criado com sucesso
  */
-router.post('/', criarCartaoVirtual);
+router.post('/', autenticar, criarCartaoVirtual);
 
 /**
  * @swagger
@@ -77,7 +78,7 @@ router.post('/', criarCartaoVirtual);
  *       200:
  *         description: Lista de cartões
  */
-router.get('/', listarCartoesVirtuais);
+router.get('/', autenticar, listarCartoesVirtuais);
 
 /**
  * @swagger
@@ -101,7 +102,7 @@ router.get('/', listarCartoesVirtuais);
  *         description: Cartão não encontrado
  */
 
-router.patch('/:id/bloquear', bloquearCartaoVirtual);
+router.patch('/:id/bloquear', autenticar, bloquearCartaoVirtual);
 /**
  * @swagger
  * /cartoes/{id}/desbloquear:
@@ -118,7 +119,7 @@ router.patch('/:id/bloquear', bloquearCartaoVirtual);
  *       200:
  *         description: Cartão desbloqueado
  */
-router.patch('/:id/desbloquear', desbloquearCartaoVirtual);
+router.patch('/:id/desbloquear', autenticar, desbloquearCartaoVirtual);
 
 /**
  * @swagger
@@ -136,7 +137,7 @@ router.patch('/:id/desbloquear', desbloquearCartaoVirtual);
  *       200:
  *         description: Cartão excluído com sucesso
  */
-router.delete('/:id', excluirCartaoVirtual);
+router.delete('/:id', autenticar, excluirCartaoVirtual);
 
 /**
  * @swagger
@@ -163,7 +164,7 @@ router.delete('/:id', excluirCartaoVirtual);
  *       200:
  *         description: Limite atualizado
  */
-router.patch('/:id/limite', aumentarLimiteCartaoVirtual);
+router.patch('/:id/limite', autenticar, aumentarLimiteCartaoVirtual);
 
 /**
  * @swagger
@@ -181,7 +182,7 @@ router.patch('/:id/limite', aumentarLimiteCartaoVirtual);
  *       200:
  *         description: Limite retornado com sucesso
  */
-router.get('/:id/limite', consultarLimiteCartaoVirtual);
+router.get('/:id/limite', autenticar, consultarLimiteCartaoVirtual);
 
 /**
  * @swagger
@@ -193,5 +194,5 @@ router.get('/:id/limite', consultarLimiteCartaoVirtual);
  *       200:
  *         description: Lista de cartões retornada
  */
-router.get('/', listarCartoesVirtuais);
+router.get('/', autenticar, listarCartoesVirtuais);
 export default router;

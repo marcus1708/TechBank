@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { autenticar } from '../middleware/autenticar';
 
 import {
   criarCompraCartao,
@@ -49,7 +50,7 @@ const router = Router();
  *       201:
  *         description: Compra realizada com sucesso
  */
-router.post('/:id/compras', criarCompraCartao);
+router.post('/:id/compras', autenticar, criarCompraCartao);
 
 /**
  * @swagger
@@ -69,7 +70,7 @@ router.post('/:id/compras', criarCompraCartao);
  *       200:
  *         description: Fatura retornada com sucesso
  */
-router.get('/:id/fatura', consultarFatura);
+router.get('/:id/fatura', autenticar, consultarFatura);
 
 /**
  * @swagger
@@ -85,10 +86,25 @@ router.get('/:id/fatura', consultarFatura);
  *         schema:
  *           type: string
  *
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [contaId]
+ *             properties:
+ *               contaId:
+ *                 type: string
+ *                 description: Conta do usuário autenticado a ser debitada
  *     responses:
  *       200:
  *         description: Fatura paga com sucesso
+ *       400:
+ *         description: Conta inválida, fatura sem compras ou saldo insuficiente
+ *       404:
+ *         description: Conta ou cartão não encontrado
  */
-router.patch('/:id/pagar-fatura', pagarFatura);
+router.patch('/:id/pagar-fatura', autenticar, pagarFatura);
 
 export default router;
